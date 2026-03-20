@@ -1,0 +1,10 @@
+.next
+coverage
+node_modules
+npm-debug.log*
+package-lock.json.bak
+*.tsbuildinfo
+.env
+.env.local
+.env.production
+.env.development

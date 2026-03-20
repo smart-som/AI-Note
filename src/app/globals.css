@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #ff6b4a;
+  --accent-soft: #ffe1d8;
+  --card-border: rgba(255, 255, 255, 0.84);
+  --coral: #ff9579;
+  --ink: #16211d;
+  --ink-soft: #4f6159;
+  --sage: #8ebd9b;
+  --sage-soft: #dff0e4;
+  --surface: #f8f3e8;
+  --surface-strong: #fffaf2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(255, 107, 74, 0.22), transparent 26%),
+    radial-gradient(circle at top right, rgba(142, 189, 155, 0.22), transparent 22%),
+    linear-gradient(180deg, #fff7ee 0%, #f5efe2 52%, #efe8da 100%);
+  color: var(--ink);
+  font-family: "Segoe UI", "Trebuchet MS", ui-sans-serif, sans-serif;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(22, 33, 29, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 33, 29, 0.03) 1px, transparent 1px);
+  background-position: center;
+  background-size: 48px 48px;
+  content: "";
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code {
+  border-radius: 999px;
+  background: rgba(22, 33, 29, 0.08);
+  padding: 0.18rem 0.5rem;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-[32px] border p-5 shadow-soft backdrop-blur md:p-7;
+    border-color: var(--card-border);
+    background: rgba(255, 250, 242, 0.78);
+  }
+
+  .button-base {
+    @apply inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition duration-200;
+  }
+
+  .button-primary {
+    @apply button-base;
+    background: var(--ink);
+    color: white;
+  }
+
+  .button-primary:hover {
+    background: #22312c;
+  }
+
+  .button-secondary {
+    @apply button-base border;
+    border-color: rgba(22, 33, 29, 0.1);
+    background: white;
+    color: var(--ink);
+  }
+
+  .button-secondary:hover,
+  .button-tertiary:hover {
+    border-color: rgba(22, 33, 29, 0.18);
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .button-tertiary {
+    @apply button-base border;
+    border-color: rgba(22, 33, 29, 0.08);
+    background: rgba(255, 255, 255, 0.56);
+    color: var(--ink);
+  }
+
+  .input-shell,
+  .textarea-base,
+  .input-base {
+    color: var(--ink);
+  }
+
+  .input-shell {
+    @apply rounded-[24px] border border-white/80 bg-white/80 px-4 py-3;
+  }
+
+  .input-base {
+    @apply w-full border-none bg-transparent text-base outline-none;
+  }
+
+  .textarea-base {
+    @apply w-full rounded-[28px] border border-white/80 bg-white/80 px-4 py-4 text-base outline-none;
+    resize: vertical;
+  }
+
+  .mode-pill,
+  .mode-pill-active {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3 py-3 text-sm font-semibold transition;
+  }
+
+  .mode-pill {
+    color: var(--ink-soft);
+  }
+
+  .mode-pill-active {
+    background: var(--ink);
+    color: white;
+  }
+
+  .status-pill {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em];
+    background: rgba(142, 189, 155, 0.2);
+    color: var(--ink);
+  }
+
+  .input-base::placeholder,
+  .textarea-base::placeholder {
+    color: var(--ink-soft);
+  }
+}
