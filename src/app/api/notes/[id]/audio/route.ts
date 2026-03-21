@@ -1,8 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { env } from "@/lib/env";
 import { getApiContext, handleApiError, jsonError, resolveParams } from "@/lib/api";
 import { getNoteForUser, updateNoteRecord, uploadAudioForNote } from "@/lib/notes";
 import { mergeSourceMetadata } from "@/lib/note-utils";
+
+const MAX_GEMINI_AUDIO_BYTES = 20 * 1024 * 1024;
 
 function isAudioLikeFile(file: File) {
   return (
@@ -29,6 +32,16 @@ export async function POST(
 
     if (!(file instanceof File) || !isAudioLikeFile(file)) {
       return jsonError("Upload a supported audio file.");
+    }
+
+    if (note.status === "transcribing") {
+      return jsonError("This note is already being transcribed.", 409);
+    }
+
+    if (env.aiProvider === "gemini" && file.size > MAX_GEMINI_AUDIO_BYTES) {
+      return jsonError(
+        "Gemini currently supports audio uploads up to 20 MB in this app. Choose a smaller file or switch AI_PROVIDER back to openai.",
+      );
     }
 
     const audioPath = await uploadAudioForNote(context.supabase, note, file);

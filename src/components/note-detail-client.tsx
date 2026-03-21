@@ -1,8 +1,9 @@
 "use client";
 
 import { startTransition, useState } from "react";
-import { Sparkles, WandSparkles } from "lucide-react";
+import { Copy, Download, Sparkles, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { copyNoteToClipboard, downloadNoteAsPdf } from "@/lib/note-export";
 import { formatNoteDate, getAcceptedText, getSourceLabel, getStatusLabel } from "@/lib/note-utils";
 import type { NoteRecord } from "@/lib/types";
 
@@ -26,11 +27,13 @@ export function NoteDetailClient({ note }: NoteDetailClientProps) {
   const [draftOriginalText, setDraftOriginalText] = useState(note.original_text ?? "");
   const [draftTitle, setDraftTitle] = useState(note.title);
   const [error, setError] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
 
   async function syncNote(url: string, init: RequestInit) {
     setError("");
+    setInfoMessage("");
     setIsWorking(true);
 
     try {
@@ -64,6 +67,30 @@ export function NoteDetailClient({ note }: NoteDetailClientProps) {
       method: "PATCH",
     });
     setIsEditing(false);
+  }
+
+  async function handleCopy() {
+    setError("");
+    setInfoMessage("");
+
+    try {
+      await copyNoteToClipboard(currentNote);
+      setInfoMessage("Copied note to clipboard.");
+    } catch {
+      setError("We could not copy this note right now.");
+    }
+  }
+
+  function handleDownloadPdf() {
+    setError("");
+    setInfoMessage("");
+
+    try {
+      downloadNoteAsPdf(currentNote);
+      setInfoMessage("PDF download started.");
+    } catch {
+      setError("We could not generate the PDF right now.");
+    }
   }
 
   async function handleImprove() {
@@ -169,6 +196,24 @@ export function NoteDetailClient({ note }: NoteDetailClientProps) {
             </button>
           ) : null}
           <button
+            className="button-secondary"
+            disabled={isWorking || !acceptedText.trim()}
+            onClick={handleCopy}
+            type="button"
+          >
+            <Copy className="h-4 w-4" />
+            Copy
+          </button>
+          <button
+            className="button-secondary"
+            disabled={isWorking || !acceptedText.trim()}
+            onClick={handleDownloadPdf}
+            type="button"
+          >
+            <Download className="h-4 w-4" />
+            Download PDF
+          </button>
+          <button
             className="button-tertiary"
             disabled={isWorking}
             onClick={() => setIsEditing((value) => !value)}
@@ -224,6 +269,11 @@ export function NoteDetailClient({ note }: NoteDetailClientProps) {
         </article>
       </section>
 
+      {infoMessage ? (
+        <p className="rounded-[24px] bg-[var(--sage-soft)] px-4 py-3 text-sm text-[var(--ink)]">
+          {infoMessage}
+        </p>
+      ) : null}
       {error ? <p className="rounded-[24px] bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
     </div>
   );

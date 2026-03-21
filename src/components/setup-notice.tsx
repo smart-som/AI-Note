@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { getMissingEnvVars } from "@/lib/env";
+import { getAIProviderLabel, getMissingEnvVars } from "@/lib/env";
 
 interface SetupNoticeProps {
   projectIssue?: string;
 }
 
 export function SetupNotice({ projectIssue }: SetupNoticeProps) {
+  const aiProviderLabel = getAIProviderLabel();
   const missingEnvVars = getMissingEnvVars();
   const hasMissingEnvVars = missingEnvVars.length > 0;
   const hasProjectIssue = Boolean(projectIssue?.trim());
@@ -72,7 +73,7 @@ export function SetupNotice({ projectIssue }: SetupNoticeProps) {
                 1. Copy <code>.env.example</code> to <code>.env.local</code>.
               </p>
               <p>
-                2. Add your Supabase URL, anon key, and OpenAI API key to{" "}
+                2. Add your Supabase values and the {aiProviderLabel} API key to{" "}
                 <code>.env.local</code>.
               </p>
               <p>

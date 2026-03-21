@@ -3,7 +3,7 @@ import { NoteDetailClient } from "@/components/note-detail-client";
 import { SetupNotice } from "@/components/setup-notice";
 import { requireUser } from "@/lib/auth";
 import { isAppConfigured } from "@/lib/env";
-import { getNoteForUser } from "@/lib/notes";
+import { getNoteForUser, isNoteAccessError } from "@/lib/notes";
 import { getSupabaseSetupMessage, isSupabaseSetupError } from "@/lib/supabase-setup";
 
 export default async function NoteDetailPage({
@@ -24,6 +24,10 @@ export default async function NoteDetailPage({
   } catch (error) {
     if (isSupabaseSetupError(error)) {
       return <SetupNotice projectIssue={getSupabaseSetupMessage(error)} />;
+    }
+
+    if (isNoteAccessError(error)) {
+      notFound();
     }
   }
 

@@ -3,6 +3,19 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getSupabaseSetupMessage, isSupabaseSetupError } from "@/lib/supabase-setup";
 
+function getKnownErrorStatus(error: unknown, fallbackStatus = 500) {
+  if (
+    typeof error === "object" &&
+    error &&
+    "status" in error &&
+    typeof (error as { status?: unknown }).status === "number"
+  ) {
+    return (error as { status: number }).status;
+  }
+
+  return fallbackStatus;
+}
+
 export function jsonError(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
 }
@@ -16,7 +29,10 @@ export function handleApiError(error: unknown, fallbackMessage = "Unable to comp
     return jsonSetupError(getSupabaseSetupMessage(error));
   }
 
-  return jsonError(error instanceof Error ? error.message : fallbackMessage, 500);
+  return jsonError(
+    error instanceof Error ? error.message : fallbackMessage,
+    getKnownErrorStatus(error),
+  );
 }
 
 export async function getApiContext() {

@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { transcribeAudio } from "@/lib/ai";
+import { getErrorStatus, normalizeAIError } from "@/lib/ai-errors";
 import { getApiContext, handleApiError, jsonError, resolveParams } from "@/lib/api";
-import { transcribeAudio } from "@/lib/openai";
 import { downloadAudioFile, getNoteForUser, updateNoteRecord } from "@/lib/notes";
 import { mergeSourceMetadata } from "@/lib/note-utils";
 import { isSupabaseSetupError } from "@/lib/supabase-setup";
@@ -23,6 +24,10 @@ export async function POST(
       return jsonError("There is no audio attached to this note.");
     }
 
+    if (note.status === "transcribing") {
+      return jsonError("This note is already being transcribed.", 409);
+    }
+
     await updateNoteRecord(context.supabase, id, context.user.id, {
       status: "transcribing",
     });
@@ -41,7 +46,14 @@ export async function POST(
       type: sourceMimeType,
     });
 
-    const transcript = await transcribeAudio(file);
+    let transcript: string;
+
+    try {
+      transcript = await transcribeAudio(file);
+    } catch (error) {
+      throw normalizeAIError(error, "transcribe");
+    }
+
     const updatedNote = await updateNoteRecord(context.supabase, id, context.user.id, {
       accepted_version: "original",
       improved_text: null,
@@ -76,7 +88,7 @@ export async function POST(
           error: error instanceof Error ? error.message : "Unable to transcribe audio.",
           note: failedNote,
         },
-        { status: 500 },
+        { status: getErrorStatus(error) },
       );
     } catch (updateError) {
       return handleApiError(updateError, "Unable to transcribe audio.");

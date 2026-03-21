@@ -12,12 +12,12 @@ Mobile-first note capture for:
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Supabase auth, database, and storage
-- OpenAI transcription + note refinement
+- Gemini or OpenAI transcription + note refinement
 
 ## Quick start
 
 1. Copy `.env.example` to `.env.local`.
-2. Fill in your Supabase and OpenAI values.
+2. Fill in your Supabase values and the API key for your chosen AI provider.
 3. Run `supabase/schema.sql` in your Supabase SQL editor.
 4. Install dependencies with `npm.cmd install`.
 5. Start the app with `npm.cmd run dev`.
@@ -30,11 +30,15 @@ Never store real secrets in `.env.example`. Keep them in `.env.local`, which is 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` as an alias for the Supabase key above
+- `AI_PROVIDER` set to `openai` or `gemini`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL`
+- `GEMINI_TRANSCRIPTION_MODEL`
 - `OPENAI_API_KEY`
 - `OPENAI_NOTE_MODEL`
 - `OPENAI_TRANSCRIPTION_MODEL`
 
-The app now surfaces setup state early and lists any missing required environment values on the setup screen.
+The app now surfaces setup state early and lists any missing required environment values on the setup screen. Only the key for the selected AI provider is required.
 
 ## Core flows
 

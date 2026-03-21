@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { improveNote } from "@/lib/ai";
+import { getErrorStatus, normalizeAIError } from "@/lib/ai-errors";
 import { getApiContext, handleApiError, jsonError, resolveParams } from "@/lib/api";
-import { improveNote } from "@/lib/openai";
 import { getNoteForUser, updateNoteRecord } from "@/lib/notes";
 import { mergeSourceMetadata } from "@/lib/note-utils";
 import { isSupabaseSetupError } from "@/lib/supabase-setup";
@@ -23,11 +24,22 @@ export async function POST(
       return jsonError("Add source text before improving the note.");
     }
 
+    if (note.status === "improving") {
+      return jsonError("This note is already being improved.", 409);
+    }
+
     await updateNoteRecord(context.supabase, id, context.user.id, {
       status: "improving",
     });
 
-    const improvedText = await improveNote(note);
+    let improvedText: string;
+
+    try {
+      improvedText = await improveNote(note);
+    } catch (error) {
+      throw normalizeAIError(error, "improve");
+    }
+
     const updatedNote = await updateNoteRecord(context.supabase, id, context.user.id, {
       improved_text: improvedText,
       source_metadata: mergeSourceMetadata(note.source_metadata, {
@@ -60,7 +72,7 @@ export async function POST(
           error: error instanceof Error ? error.message : "Unable to improve note.",
           note: failedNote,
         },
-        { status: 500 },
+        { status: getErrorStatus(error) },
       );
     } catch (updateError) {
       return handleApiError(updateError, "Unable to improve note.");
